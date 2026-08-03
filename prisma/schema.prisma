@@ -1,0 +1,80 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  phone     String
+  ward      String
+  age       Int
+  role      String   @default("citizen")
+  createdAt DateTime @default(now())
+
+  complaints Complaint[]
+  upvotes    Upvote[]
+  comments   Comment[]
+}
+
+model Complaint {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  description String
+  photoUrls   String[]
+  lat         Float
+  lng         Float
+  category    String
+  status      String   @default("submitted")
+  wardName    String?
+  officerId   String?
+  upvoteCount Int      @default(0)
+  embedding   Float[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  upvotes  Upvote[]
+  comments Comment[]
+}
+
+model Upvote {
+  id          String    @id @default(uuid())
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id])
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  createdAt   DateTime  @default(now())
+
+  @@unique([complaintId, userId])
+}
+
+model Comment {
+  id          String    @id @default(uuid())
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id])
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  text        String
+  createdAt   DateTime  @default(now())
+}
+
+model Ward {
+  id        String @id @default(uuid())
+  name      String @unique
+  minLat    Float
+  maxLat    Float
+  minLng    Float
+  maxLng    Float
+  officerId String?
+}
