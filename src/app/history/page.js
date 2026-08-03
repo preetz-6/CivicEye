@@ -68,12 +68,10 @@ export default function HistoryPage() {
           {complaints.map((c) => (
             <div key={c.id} className="card">
               <div className="card-header">
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div>
-                    <strong>{c.category.replace('_', ' ')}</strong>
-                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                      {new Date(c.createdAt).toLocaleDateString()} · {c.wardName || 'Unknown ward'}
-                    </div>
+                <div>
+                  <strong style={{ fontSize: '1.05rem' }}>{c.category.replace('_', ' ')}</strong>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                    {new Date(c.createdAt).toLocaleDateString()}
                   </div>
                 </div>
                 <span className={`badge badge-${c.status}`}>
@@ -81,12 +79,37 @@ export default function HistoryPage() {
                 </span>
               </div>
 
-              <p style={{ fontSize: '0.9rem', marginBottom: 16, color: 'var(--text-secondary)' }}>
+              <p style={{ fontSize: '0.9rem', margin: '12px 0', color: 'var(--text-secondary)' }}>
                 {c.description}
               </p>
 
+              {/* Ward & Officer Badge Info */}
+              <div style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: 12,
+                padding: '10px 14px',
+                background: 'var(--bg-secondary)',
+                borderRadius: 'var(--radius-sm)',
+                fontSize: '0.85rem',
+                marginBottom: 16,
+                border: '1px solid var(--border)',
+              }}>
+                <div>
+                  <span style={{ color: 'var(--text-muted)' }}>Ward: </span>
+                  <strong style={{ color: 'var(--text-primary)' }}>{c.wardName || 'Unassigned'}</strong>
+                </div>
+                <div>
+                  <span style={{ color: 'var(--text-muted)' }}>Officer: </span>
+                  <strong style={{ color: c.officer?.name ? 'var(--accent)' : 'var(--text-muted)' }}>
+                    {c.officer?.name || (c.status === 'submitted' ? 'Pending Approval' : 'Assigning...')}
+                  </strong>
+                </div>
+              </div>
+
+              {/* Progress Flow */}
               {c.status !== 'rejected' && (
-                <div style={{ display: 'flex', gap: 4, alignItems: 'center', marginBottom: 8 }}>
+                <div style={{ display: 'flex', gap: 4, alignItems: 'center', marginBottom: 8, overflowX: 'auto' }}>
                   {STATUS_FLOW.map((step) => {
                     const current = getStatusStep(c.status);
                     const stepIdx = getStatusStep(step.key);
@@ -94,7 +117,7 @@ export default function HistoryPage() {
                     const isCurrent = step.key === c.status;
 
                     return (
-                      <div key={step.key} style={{ flex: 1, textAlign: 'center' }}>
+                      <div key={step.key} style={{ flex: 1, minWidth: 60, textAlign: 'center' }}>
                         <div style={{
                           height: 4,
                           borderRadius: 2,

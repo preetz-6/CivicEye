@@ -39,6 +39,7 @@ model Complaint {
   status      String   @default("submitted")
   wardName    String?
   officerId   String?
+  officerName String?
   upvoteCount Int      @default(0)
   embedding   Float[]
   createdAt   DateTime @default(now())

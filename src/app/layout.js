@@ -7,6 +7,12 @@ export const metadata = {
   description: 'Report, track, and resolve civic issues in your community with AI-powered duplicate detection.',
 };
 
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+};
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en">

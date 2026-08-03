@@ -92,10 +92,10 @@ export default function AdminPage() {
   if (authLoading || !user) return <div className="loading"><div className="spinner" /> Loading...</div>;
 
   return (
-    <div style={{ display: 'flex', height: '100vh' }}>
+    <div className="admin-page-layout">
       <div style={{ flex: 1, overflow: 'auto' }}>
         <div className="page-container">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 12 }}>
             <h1 className="page-title">Admin Dashboard</h1>
             <button
               className={`btn ${showMap ? 'btn-primary' : 'btn-secondary'} btn-sm`}
@@ -129,7 +129,7 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <div className="tabs">
+          <div className="tabs" style={{ overflowX: 'auto' }}>
             {['submitted', 'approved', 'assigned', 'in_progress', 'resolved'].map((t) => (
               <button key={t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
                 {t.replace('_', ' ')}
@@ -151,7 +151,8 @@ export default function AdminPage() {
                     <th>Category</th>
                     <th>Description</th>
                     <th>Reporter</th>
-                    <th>Ward</th>
+                    <th>Ward Name</th>
+                    <th>Officer Name</th>
                     <th>Upvotes</th>
                     <th>Date</th>
                     <th>Actions</th>
@@ -163,11 +164,18 @@ export default function AdminPage() {
                       <td>
                         <span className={`badge badge-${c.status}`}>{c.category.replace('_', ' ')}</span>
                       </td>
-                      <td style={{ maxWidth: 300 }}>
+                      <td style={{ maxWidth: 260 }}>
                         {c.description.length > 100 ? c.description.substring(0, 100) + '...' : c.description}
                       </td>
                       <td>{c.user?.name}</td>
-                      <td>{c.wardName || '—'}</td>
+                      <td><strong>{c.wardName || '—'}</strong></td>
+                      <td>
+                        {c.officer?.name ? (
+                          <span style={{ color: 'var(--accent)', fontWeight: 600 }}>{c.officer.name}</span>
+                        ) : (
+                          <span style={{ color: 'var(--text-muted)' }}>—</span>
+                        )}
+                      </td>
                       <td style={{ fontWeight: 700 }}>▲ {c.upvoteCount}</td>
                       <td style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                         {new Date(c.createdAt).toLocaleDateString()}
@@ -201,12 +209,7 @@ export default function AdminPage() {
       </div>
 
       {showMap && (
-        <div style={{
-          width: 420,
-          borderLeft: '1px solid var(--border)',
-          background: 'var(--bg-secondary)',
-          flexShrink: 0,
-        }}>
+        <div className="admin-map-panel">
           <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--border)', fontSize: '0.85rem', fontWeight: 600 }}>
             Complaint Map
           </div>

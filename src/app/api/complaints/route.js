@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { getUser } from '@/lib/auth';
-import { getEmbedding } from '@/lib/embeddings';
 import { getWardForLocation } from '@/lib/wards';
 
 // GET /api/complaints — list complaints with optional filters
@@ -34,7 +33,24 @@ export async function GET(request) {
       ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
     });
 
-    return NextResponse.json({ complaints });
+    // Fetch officer details for complaints that have an officerId
+    const officerIds = Array.from(new Set(complaints.map((c) => c.officerId).filter(Boolean)));
+    let officerMap = {};
+    if (officerIds.length > 0) {
+      const officers = await prisma.user.findMany({
+        where: { id: { in: officerIds } },
+        select: { id: true, name: true, ward: true },
+      });
+      officerMap = Object.fromEntries(officers.map((o) => [o.id, o]));
+    }
+
+    const formatted = complaints.map((c) => ({
+      ...c,
+      embedding: undefined,
+      officer: c.officerId ? officerMap[c.officerId] || null : null,
+    }));
+
+    return NextResponse.json({ complaints: formatted });
   } catch (error) {
     console.error('Get complaints error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
@@ -55,16 +71,7 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Description, location, and category are required' }, { status: 400 });
     }
 
-    // Generate embedding for duplicate detection
-    let embedding = [];
-    try {
-      embedding = await getEmbedding(description);
-    } catch (err) {
-      console.error('Embedding generation failed, proceeding without:', err);
-    }
-
-    // Auto-assign ward based on location
-    const wardName = getWardForLocation(lat, lng);
+    const wardName = getWardForLocation(parseFloat(lat), parseFloat(lng));
 
     const complaint = await prisma.complaint.create({
       data: {
@@ -75,7 +82,7 @@ export async function POST(request) {
         lng: parseFloat(lng),
         category,
         wardName,
-        embedding,
+        embedding: [],
         status: 'submitted',
       },
       include: {

@@ -21,12 +21,13 @@ export default function HomePage() {
   return (
     <div style={{
       minHeight: '100vh',
+      minHeight: '100dvh',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      padding: '40px 24px',
+      padding: '32px 16px',
     }}>
-      <div style={{ maxWidth: 800, width: '100%', textAlign: 'center' }}>
+      <div style={{ maxWidth: 840, width: '100%', textAlign: 'center' }}>
         <h1 style={{
           fontSize: '2.5rem',
           fontWeight: 800,
@@ -42,22 +43,19 @@ export default function HomePage() {
             CivicEye
           </span>
         </h1>
-        <p style={{ color: 'var(--text-secondary)', marginBottom: 48, fontSize: '1rem' }}>
+        <p style={{ color: 'var(--text-secondary)', marginBottom: 36, fontSize: '1rem' }}>
           Civic Issue Reporting Platform
         </p>
 
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: 20,
-        }}>
+        <div className="card-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
+          {/* Citizen Login */}
           <div
             className="card"
-            style={{ cursor: 'pointer', textAlign: 'center', padding: '40px 24px' }}
+            style={{ cursor: 'pointer', textAlign: 'center', padding: '32px 20px' }}
             onClick={() => router.push('/login?role=citizen')}
           >
             <div style={{
-              width: 56, height: 56, borderRadius: '50%',
+              width: 52, height: 52, borderRadius: '50%',
               background: 'linear-gradient(135deg, #6366f1, #818cf8)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               margin: '0 auto 16px', fontSize: '1.2rem', fontWeight: 800, color: 'white',
@@ -71,13 +69,14 @@ export default function HomePage() {
             </span>
           </div>
 
+          {/* Admin Login */}
           <div
             className="card"
-            style={{ cursor: 'pointer', textAlign: 'center', padding: '40px 24px' }}
+            style={{ cursor: 'pointer', textAlign: 'center', padding: '32px 20px' }}
             onClick={() => router.push('/login?role=admin')}
           >
             <div style={{
-              width: 56, height: 56, borderRadius: '50%',
+              width: 52, height: 52, borderRadius: '50%',
               background: 'linear-gradient(135deg, #a855f7, #c084fc)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               margin: '0 auto 16px', fontSize: '1.2rem', fontWeight: 800, color: 'white',
@@ -91,13 +90,14 @@ export default function HomePage() {
             </span>
           </div>
 
+          {/* Ward Officer Login */}
           <div
             className="card"
-            style={{ cursor: 'pointer', textAlign: 'center', padding: '40px 24px' }}
+            style={{ cursor: 'pointer', textAlign: 'center', padding: '32px 20px' }}
             onClick={() => router.push('/login?role=officer')}
           >
             <div style={{
-              width: 56, height: 56, borderRadius: '50%',
+              width: 52, height: 52, borderRadius: '50%',
               background: 'linear-gradient(135deg, #ec4899, #f472b6)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               margin: '0 auto 16px', fontSize: '1.2rem', fontWeight: 800, color: 'white',
